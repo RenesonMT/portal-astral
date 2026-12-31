@@ -1,0 +1,1 @@
+export const CONFIG = Object.freeze({worldId:"demo-world",title:"Portal de Aventuras",accentColor:"#b6d9ff",orbitSeconds:176});

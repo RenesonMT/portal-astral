@@ -1,0 +1,14 @@
+<!doctype html><html><head><link rel=stylesheet href="../portal-astral/pause.css"><style>body{background:#080808;color:white}#pause{display:none}#pause.paused{display:flex;flex-direction:column;align-items:center}#pause img{width:100px;height:100px}</style></head><body>
+<figure id="pause" class="paused"><img src="#" class="fa-spin"><figcaption>Jogo pausado</figcaption></figure>
+<script>
+const listeners={};window.Hooks={on:(n,f)=>listeners[n]=f,once:(n,f)=>listeners[n]=f};window.game={settings:{get:(_id,key)=>key==="enabled"?!new URLSearchParams(location.search).get("wrong"):key==="speed"?24:key==="hue"?30:undefined,register:()=>{}},world:{id:new URLSearchParams(location.search).get("wrong")?"other":"demo-world"}};window.foundry={utils:{getRoute:p=>p.replace("modules/","../")}};
+</script><script type=module src="../portal-astral/pause.mjs"></script><script>
+setTimeout(async()=>{const root=document.querySelector("#pause"),q=s=>root.querySelector(s),assert=(b,m)=>{if(!b){document.body.id="TEST-FAIL";document.body.dataset.error=m;throw Error(m)}};
+listeners.init();listeners.ready();
+if(game.world.id!=="demo-world"){assert(!root.classList.contains("zenite-pausa-astral"),"scope");document.body.id="TEST-PASS";return}
+assert(q(".zenite-galaxia")&&!q(".zenite-galaxia").classList.contains("fa-spin"),"galaxy");assert(q(".zenite-pausa-label").textContent==="Jogo pausado","Portuguese preserved");assert(q("figcaption").classList.contains("zenite-svg-ready"),"SVG validated");assert(q("svg.zenite-constelacao").querySelectorAll("circle").length>30,"constellation glyphs");
+assert(getComputedStyle(q(".zenite-galaxia")).animationName==="zenite-galaxy-spin","rotation");assert(getComputedStyle(q(".zenite-galaxia")).animationDuration==="24s","settings speed");
+root.innerHTML='<img src="#" class="fa-spin"><figcaption>Game Paused</figcaption>';listeners.renderGamePause({},root);assert(q(".zenite-pausa-label").textContent==="Game Paused","English preserved");assert(q("svg.zenite-constelacao"),"English constellation");
+root.classList.remove("paused");assert(getComputedStyle(root).display==="none","native visibility preserved");
+document.body.id="TEST-PASS"},500)
+</script></body></html>
