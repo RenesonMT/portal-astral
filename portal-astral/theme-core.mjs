@@ -73,7 +73,11 @@ function bootstrap(payload){
   holder.dataset.count=String(payload.users.length);for(const [index,u] of payload.users.entries()){const btn=document.createElement("button"),avatar=document.createElement("span"),name=document.createElement("span");btn.type="button";btn.style.setProperty("--phase",(-90-index*360/payload.users.length)+"deg");btn.setAttribute("aria-label","Selecionar "+u.name);btn.style.setProperty("--user-color",u.color);avatar.className="user-initial";avatar.textContent=u.name.charAt(0).toUpperCase();name.className="user-name";name.textContent=u.name;btn.append(avatar,name);btn.addEventListener("click",()=>parent.postMessage({type:"portal-astral:select",token:u.token},"*"));holder.append(btn)}
  }else{let label=document.querySelector("[data-pause-label]");if(!label){label=document.createElement("h2");document.body.append(label)}label.textContent=payload.pauseLabel||"Jogo pausado"}
  for(const {op,args:[a,b]} of payload.commands){if(op==="setVar")document.documentElement.style.setProperty(a,b);else{for(const e of document.querySelectorAll(a)){if(op==="text"&&!e.matches("[data-users],[data-pause-label]")&&!e.closest("[data-users]"))e.textContent=b;if(op==="class")e.classList.add(b)}}}
- parent.postMessage({type:"portal-astral:ready"},"*");
+ // All permitted fonts are local. Decode embedded images before laying out and revealing the frame.
+ const publishReady=()=>{document.body.getBoundingClientRect();parent.postMessage({type:"portal-astral:ready"},"*")};
+ const images=Array.from(document.images);
+ if(images.length)Promise.all(images.map(img=>img.decode())).then(publishReady).catch(()=>{/* native watchdog restores on failure */});
+ else publishReady();
 }
 const safeColor=x=>typeof x==="string"&&/^#[0-9a-f]{6}$/i.test(x)?x:"#b6d9ff";
 export function createThemeFrame(theme,{users=[],title="",pauseLabel="",onSelect,onReady}={}){

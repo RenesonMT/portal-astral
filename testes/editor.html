@@ -2,8 +2,8 @@
 <form name="join"><select name=userId><option value="">Escolha</option><option value=u1>Jogador 1</option><option value=u2 disabled>Ocupado</option></select><input type=password name=password><footer><button type=submit>Entrar</button></footer></form><div id=editor></div><div id=fixture style="height:350px"></div>
 <script type=module>
 import {preset,validateTheme,parseCommands,createThemeFrame} from "../portal-astral/theme-core.mjs";
-import {buildEditor,publishLogin} from "../portal-astral/editor.mjs";
-import {mountLogin} from "../login-companion/portal-astral-join.mjs";
+import {buildEditor,publishLogin,publishWorldThemes} from "../portal-astral/editor.mjs";
+import {mountLogin} from "../portal-astral/login-runtime.mjs";
 const assert=(ok,why)=>{if(!ok){document.body.id="TEST-FAIL";document.body.dataset.error=why;throw Error(why)}},delay=ms=>new Promise(r=>setTimeout(r,ms));
 const throws=fn=>{try{fn();return false}catch{return true}};
 const t=preset("login");assert(t.kind==="login","preset");
@@ -24,4 +24,15 @@ let saved=null;const editor=buildEditor(document.querySelector("#editor"),{save:
 editor.setTheme({...preset("pause"),name:"Teste"});await delay(500);assert(editor.getTheme().name==="Teste","JSON theme import equivalent");document.querySelector("#editor .pa-editor button:nth-child(1)");const save=[...document.querySelectorAll("#editor button")].find(b=>b.textContent==="Salvar no mundo");save.click();await delay(100);assert(saved.k==="pause"&&saved.v.name==="Teste","saved");[...document.querySelectorAll("#editor button")].find(b=>b.textContent==="Restaurar padrão nativo").click();await delay(500);assert(!editor.getTheme().enabled&&!document.querySelector("#editor iframe"),"restore native");
 let uploadPayload=null;await publishLogin(t,{worldId:"demo-world",upload:async(source,path,file)=>{uploadPayload={source,path,json:JSON.parse(await file.text())};return {path:path+"/"+file.name}},fetcher:async()=>({ok:true,json:async()=>uploadPayload.json})});assert(uploadPayload.path==="worlds/demo-world","publication path");
 editor.dispose();
+let writes=[],uploads=[],files={};
+const publishConfig=worldId=>({worldId,save:async(k,v)=>writes.push({worldId,k,v}),upload:async(source,path,file)=>{uploads.push(path);files[path]=JSON.parse(await file.text());return {path:path+"/"+file.name}},fetcher:async()=>({ok:true,json:async()=>files["worlds/"+worldId]})});
+await publishWorldThemes({login:{...preset("login"),name:"Mundo A"},pause:{...preset("pause"),name:"Pausa A"}},publishConfig("mundo-a"));
+await publishWorldThemes({login:{...preset("login"),name:"Mundo B"},pause:{...preset("pause"),name:"Pausa B"}},publishConfig("mundo-b"));
+assert(uploads.join(",")==="worlds/mundo-a,worlds/mundo-b"&&writes.length===4&&files["worlds/mundo-a"].name==="Mundo A"&&files["worlds/mundo-b"].name==="Mundo B","world isolation");
+assert(writes.filter(x=>x.worldId==="mundo-a").map(x=>x.k).join(",")==="login,pause","unified publication");
+let failed=false;try{await publishWorldThemes({login:preset("login"),pause:{...preset("pause"),css:"@import url(https://invalid.example)"}},publishConfig("mundo-c"))}catch{failed=true}assert(failed&&uploads.length===2&&writes.length===4,"validate both before writes");
+let pair=null;const editorBoth=buildEditor(document.querySelector("#editor"),{publish:async(t)=>{pair=t}});
+editorBoth.setTheme({...preset("login"),name:"Entrada"});editorBoth.setTheme({...preset("pause"),name:"Pausa"});await delay(400);
+const pubBoth=[...document.querySelectorAll("#editor button")].find(b=>b.textContent==="Publicar tema do mundo");assert(pubBoth&&!pubBoth.disabled,"publish button on pause");pubBoth.click();await delay(250);
+assert(pair?.login.name==="Entrada"&&pair?.pause.name==="Pausa","editor publishes both");editorBoth.dispose();
 document.body.id="TEST-PASS";</script></body></html>

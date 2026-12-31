@@ -1,5 +1,5 @@
 <!doctype html><html><body><form name="join"><select name=userId><option value="">Escolha</option><option value=u1>Jogador 1</option></select><input type=password name=password><footer><button type=submit>Entrar</button></footer></form><script type=module>
-import {preset,createThemeFrame} from "../portal-astral/theme-core.mjs";import {mountLogin} from "../login-companion/portal-astral-join.mjs";
+import {preset,createThemeFrame} from "../portal-astral/theme-core.mjs";import {mountLogin} from "../portal-astral/login-runtime.mjs";
 const assert=(ok,why)=>{if(!ok){document.body.id="TEST-FAIL";document.body.dataset.error=why;throw Error(why)}},delay=ms=>new Promise(r=>setTimeout(r,ms));const t=preset("login");const form=document.querySelector("form"),sel=form.querySelector("select"),pass=form.querySelector("input");let submits=0;form.addEventListener("submit",e=>{e.preventDefault();submits++});
 const host=mountLogin({theme:t,createFrame:createThemeFrame,users:()=>[{id:"u1",name:"Jogador 1",color:"#ffffff"}],findNative:()=>form,title:"Teste login"});
 await delay(1000);assert(!host.host.hidden&&host.host.style.visibility==="visible","login ready");const frame=host.host.querySelector("iframe");window.dispatchEvent(new MessageEvent("message",{source:frame.contentWindow,origin:"null",data:{type:"portal-astral:select",token:"u0"}}));await delay(100);

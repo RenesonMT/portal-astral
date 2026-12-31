@@ -12,3 +12,16 @@ Suíte Chromium revisão R2: 8 PASS (editor desktop/mobile, login desktop/mobile
 
 A pasta de release não contém dados reais da campanha ou template proprietário.
 - R2: instalação nova sem tema/preset; seleção explícita do preset, restauração nativa e migração v1.0 explicitamente ativa, todos PASS. Corrigida transparência do iframe via color-scheme escuro coerente (documento e host), background transparente e allowtransparency. Captura Chromium confirmou RGB 45,83,105 dentro e fora do frame; captura visual R2 em Electron confirmou transparência real (sem retângulo branco). O botão Restaurar padrão nativo desmarcou o tema, salvou e a pausa retornou ao ícone original do Foundry. Nenhum dado do mundo real foi incluído na documentação.
+## Validação v1.2.0
+- pause e pause-mobile: supressão imediata do visual original, reutilização do iframe após renderização, tamanho de viewport, desativação e fallback por timeout (PASS).
+- login: seleção real do formulário nativo simulado, sem envio de credenciais pelo tema (PASS).
+- login-preflight: ocultação antes da montagem, troca atômica e restauração nativa por watchdog (PASS).
+- editor, gm e legacy (PASS).
+- Instalação/rollback do companion em cópia com hash original do Foundry 14.369 (PASS). O companion genérico não foi instalado sobre um mundo com portal preexistente.
+
+## Validação adicional v1.2.0
+- Onze fixtures desktop/mobile passaram: publicação conjunta, isolamento entre dois mundos fictícios, validação antes de gravar, tentativa nativa sem senha, fallback de senha e ausência de tentativas automáticas repetidas. A publicação conjunta, login personalizado e pausa de tela inteira foram confirmados em mundo descartável real no Foundry 14.369. A conta descartável sem senha entrou diretamente no Foundry real; a recusa de uma conta protegida foi verificada em fixture.
+
+
+### Carregamento visual
+O tema prepara a estrutura, decodifica as imagens incorporadas e calcula o layout antes de sinalizar prontidão. Imagens corrompidas não liberam o quadro; o watchdog devolve o visual nativo. Teste adicional em Chromium com tempo real.

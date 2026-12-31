@@ -1,0 +1,14 @@
+<!doctype html><html><body><form name="join"><select name=userId><option value="">Escolha</option><option value=u1>Protegido</option><option value=u2>Sem senha</option></select><input type=password name=password placeholder="Senha"><footer><button type=submit>Entrar</button></footer></form><script type=module>
+import {preset,createThemeFrame} from "../portal-astral/theme-core.mjs";import {mountLogin} from "../portal-astral/login-runtime.mjs";
+const assert=(ok,why)=>{if(!ok){document.body.id="TEST-FAIL";document.body.dataset.error=why;throw Error(why)}},delay=ms=>new Promise(r=>setTimeout(r,ms));
+const form=document.querySelector("form"),button=form.querySelector("button"),sel=form.querySelector("select");let attempts=[];
+form.addEventListener("submit",e=>{e.preventDefault();attempts.push(sel.value);button.disabled=true;if(sel.value==="u1")setTimeout(()=>button.disabled=false,250)});
+const host=mountLogin({theme:preset("login"),createFrame:createThemeFrame,users:()=>[{id:"u1",name:"Protegido",color:"#ffffff"},{id:"u2",name:"Sem senha",color:"#ffffff"}],findNative:()=>form,title:"Teste",autoEmpty:true});
+await delay(1200);assert(host.host.style.visibility==="visible","ready");const frame=host.host.querySelector("iframe");
+const select=token=>window.dispatchEvent(new MessageEvent("message",{source:frame.contentWindow,origin:"null",data:{type:"portal-astral:select",token}}));
+select("u0");await delay(100);assert(attempts.length===1&&form.classList.contains("astral-auto-check"),"single native attempt");
+await delay(450);assert(!form.classList.contains("astral-auto-check")&&form.matches(":popover-open"),"native form revealed on rejection");
+select("u0");await delay(100);assert(attempts.length===1,"no repeated attempt");
+select("u1");await delay(450);assert(attempts.join(",")==="u1,u2"&&form.classList.contains("astral-auto-check")&&button.disabled,"accepted pending redirect; no password form");
+host.dispose();document.body.id="TEST-PASS";
+</script></body></html>
