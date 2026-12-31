@@ -1,26 +1,8 @@
-<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body class="join">
-<form id="join-game-form" name="join"><h2>Entrar</h2><div class="form-group"><label>Usuário</label><div class="form-fields"><select name="userId"><option value=""></option></select></div></div><div class="form-group"><label><i>Ícone</i></label><div class="form-fields"><input type=password name=password placeholder="Chave de acesso"></div></div><footer><button type=submit>Entrar</button></footer></form>
-<script>
-const native=document.querySelector("form"),sel=native.querySelector("select"),users=new Map();
-window.game={world:{id:new URLSearchParams(location.search).get("wrong")?"other":"demo-world"},users};
-let submits=0,submitted=null;native.addEventListener("submit",e=>{submits++;submitted=Object.fromEntries(new FormData(native));e.preventDefault()});
-const fail=m=>{document.body.id="TEST-FAIL";document.body.dataset.result=m;throw Error(m)},assert=(b,m)=>{if(!b)fail(m)};
-function populate(n){sel.replaceChildren(new Option("",""));users.clear();for(let i=1;i<=n;i++){const id="u"+i;sel.add(new Option("Jogador "+i,id));users.set(id,{color:"#"+(0x135724+i*0x010203).toString(16).padStart(6,"0")})}const dis=new Option("Ocupado","occupied");dis.disabled=true;sel.add(dis)}
-populate(1);
-</script>
-<script type=module src="../login-companion/portal-astral-join.mjs"></script>
-<script>
-setTimeout(async()=>{
-const pause=(ms=100)=>new Promise(r=>setTimeout(r,ms));const host=document.querySelector("astral-astral-portal");
-if(game.world.id!=="demo-world"){assert(!host,"guard must reject other world");document.body.id="TEST-PASS";return}
-assert(host,"mount");assert(host.shadowRoot.querySelector("h1").textContent==="Portal de Aventuras","configured title");const shadow=host.shadowRoot,q=s=>shadow.querySelector(s),count=()=>shadow.querySelectorAll(".star").length;
-assert(count()===1,"one");
-for(const n of [3,6,8,12]){populate(n);await pause();const pageSize=host.clientWidth<=700?6:8;assert(count()===Math.min(n,pageSize),"count "+n);assert(!shadow.querySelector('[data-user=occupied]'),"disabled"); if(n>pageSize){q("#next").click();assert(count()===n-pageSize,"page next "+n);q("#prev").click();assert(count()===pageSize,"page prior "+n)}}
-const s=q(".star");assert(s.style.getPropertyValue("--hue")==="#145927","color");assert(s.querySelectorAll(".mini-moon").length===3,"satellites");assert(s.querySelector(".avatar").textContent==="J","initial");
-q("#motion").click();assert(q("#portal").classList.contains("reduced"),"reduced");s.click();await pause(500);
-assert(!host.hidden&&sel.value==="u1"&&native.matches(":popover-open"),"integrated native");assert(native.parentElement===document.body,"original native same parent");assert(submits===0,"no auto submit");
-native.querySelector("input[type=password]").value="fake-test-only";native.querySelector("button[type=submit]").click();assert(submits===1&&submitted.password==="fake-test-only"&&submitted.userId==="u1","native submit");
-native.querySelector(".astral-cancel").click();assert(!native.matches(":popover-open")&&!native.hasAttribute("popover")&&!q("#portal").classList.contains("selected")&&!host.hidden,"restore");
-q("#classic").click();assert(host.hidden,"classic");document.querySelector('button[aria-label="Reabrir mapa estelar"]').click();assert(!host.hidden,"reopen");document.body.id="TEST-PASS";
-},700);
+<!doctype html><html><body><form name="join"><select name=userId><option value="">Escolha</option><option value=u1>Jogador 1</option></select><input type=password name=password><footer><button type=submit>Entrar</button></footer></form><script type=module>
+import {preset,createThemeFrame} from "../portal-astral/theme-core.mjs";import {mountLogin} from "../login-companion/portal-astral-join.mjs";
+const assert=(ok,why)=>{if(!ok){document.body.id="TEST-FAIL";document.body.dataset.error=why;throw Error(why)}},delay=ms=>new Promise(r=>setTimeout(r,ms));const t=preset("login");const form=document.querySelector("form"),sel=form.querySelector("select"),pass=form.querySelector("input");let submits=0;form.addEventListener("submit",e=>{e.preventDefault();submits++});
+const host=mountLogin({theme:t,createFrame:createThemeFrame,users:()=>[{id:"u1",name:"Jogador 1",color:"#ffffff"}],findNative:()=>form,title:"Teste login"});
+await delay(1000);assert(!host.host.hidden&&host.host.style.visibility==="visible","login ready");const frame=host.host.querySelector("iframe");window.dispatchEvent(new MessageEvent("message",{source:frame.contentWindow,origin:"null",data:{type:"portal-astral:select",token:"u0"}}));await delay(100);
+assert(sel.value==="u1"&&form.matches(":popover-open"),"native selection");assert(form.parentElement===document.body&&!frame.contains(form),"form outside frame");assert(submits===0,"no auto submit");pass.value="ficticio";form.querySelector("button[type=submit]").click();assert(submits===1,"native submit only");host.dispose();assert(!form.hasAttribute("popover"),"native restored");
+document.body.id="TEST-PASS";
 </script></body></html>

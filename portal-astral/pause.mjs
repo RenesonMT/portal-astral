@@ -18,15 +18,15 @@ function constellation(text){
 }
 function validate(caption,image){try{const rect=image.getBoundingClientRect(),box=image.getBBox();if(rect.width>0&&box.width>0&&box.height>0)caption.classList.add("zenite-svg-ready")}catch{} }
 function setting(name,fallback){try{return game.settings.get(ID,name)??fallback}catch{return fallback}}
-function active(){return !!globalThis.game?.world&&setting("enabled",true)}
+function active(){return !!globalThis.game?.world&&setting("enabled",false)&&setting("pauseTheme",null)?.version!==1}
 function apply(root=document.querySelector("#pause")){
- if(!active()||!(root instanceof HTMLElement)||root.id!=="pause")return;
+ if(!(root instanceof HTMLElement)||root.id!=="pause")return;if(!active()){if(root.classList.contains("zenite-pausa-astral")){root.classList.remove("zenite-pausa-astral");for(const key of ["--portal-pause-seconds","--portal-pause-hue","--portal-pause-size"])root.style.removeProperty(key);const i=root.querySelector(":scope > img.zenite-galaxia");if(i){i.src=i.dataset.astralOriginalSrc||"ui/pause.svg";i.classList.remove("zenite-galaxia");i.classList.toggle("fa-spin",i.dataset.astralOriginalSpin==="true");delete i.dataset.astralOriginalSrc;delete i.dataset.astralOriginalSpin}const c=root.querySelector(":scope > figcaption"),label=c?.querySelector(".zenite-pausa-label");if(label){c.textContent=label.textContent;c.classList.remove("zenite-svg-ready")}}return;}
  const icon=root.querySelector(":scope > img"),caption=root.querySelector(":scope > figcaption");if(!icon||!caption)return;
  root.classList.add("zenite-pausa-astral");root.style.setProperty("--portal-pause-seconds",Math.max(5,Math.min(120,Number(setting("speed",18))||18))+"s");root.style.setProperty("--portal-pause-hue",Math.max(-180,Math.min(180,Number(setting("hue",0))||0))+"deg");root.style.setProperty("--portal-pause-size",Math.max(90,Math.min(250,Number(setting("size",188))||188))+"px");
  if(observed!==root){observer?.disconnect();observed=root;observer=new MutationObserver(()=>apply(root));observer.observe(root,{childList:true,subtree:true})}
  const route=globalThis.foundry?.utils?.getRoute??(p=>p);
  if(!icon.classList.contains("zenite-galaxia")){
-  icon.src=route("modules/"+ID+"/galaxia.svg");icon.alt="";icon.classList.remove("fa-spin");icon.classList.add("zenite-galaxia");
+  icon.dataset.astralOriginalSrc=icon.getAttribute("src")||"ui/pause.svg";icon.dataset.astralOriginalSpin=String(icon.classList.contains("fa-spin"));icon.src=route("modules/"+ID+"/galaxia.svg");icon.alt="";icon.classList.remove("fa-spin");icon.classList.add("zenite-galaxia");
  }
  if(setting("constellation",true)&&!caption.querySelector(".zenite-constelacao")){
   const original=caption.textContent.trim()||"Jogo pausado";
@@ -37,14 +37,14 @@ function apply(root=document.querySelector("#pause")){
 }
 Hooks.once("init",()=>{
  const setting=(name,options)=>game.settings.register(ID,name,{scope:"world",config:true,requiresReload:true,...options});
- setting("enabled",{name:"Pausa astral",hint:"Habilita a aparência astral neste mundo.",type:Boolean,default:true});
+ setting("enabled",{name:"Preset astral legado (v1.0)",hint:"Mantém a pausa astral antiga somente se escolhida; o editor universal tem prioridade.",type:Boolean,default:false});
  setting("speed",{name:"Rotação (segundos por volta)",hint:"5 = rápida; 120 = muito lenta.",type:Number,range:{min:5,max:120,step:1},default:18});
  setting("hue",{name:"Tonalidade (graus)",hint:"0 mantém azul-prata; ajuste a cor do ícone e da constelação.",type:Number,range:{min:-180,max:180,step:5},default:0});
  setting("size",{name:"Tamanho máximo do ícone (px)",hint:"Ajusta a galáxia sem alterar o estado de pausa.",type:Number,range:{min:90,max:250,step:2},default:188});
  setting("constellation",{name:"Legenda constelar",hint:"Estiliza a legenda nativa, preservando o idioma e texto.",type:Boolean,default:true});
 });
-Hooks.on("renderGamePause",(_app,element)=>{if(active())apply(element instanceof HTMLElement?element:document.querySelector("#pause"))});
-Hooks.on("pauseGame",()=>{if(active())requestAnimationFrame(()=>apply())});
+Hooks.on("renderGamePause",(_app,element)=>{apply(element instanceof HTMLElement?element:document.querySelector("#pause"))});
+Hooks.on("pauseGame",()=>{requestAnimationFrame(()=>apply())});
 Hooks.once("ready",()=>{
  if(!active())return;
  apply();

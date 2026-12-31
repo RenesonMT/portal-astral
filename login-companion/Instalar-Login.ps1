@@ -1,10 +1,10 @@
 ﻿[CmdletBinding()]
 param(
  [string]$FoundryApp="$env:ProgramFiles\Foundry Virtual Tabletop\resources\app",
- [ValidatePattern('^[A-Za-z0-9_-]+$')][string]$WorldId,
+ [ValidatePattern('^[A-Za-z0-9_-]+$')][string]$WorldId='all',
  [ValidateLength(0,120)][string]$Title='',
- [ValidatePattern('^#[0-9a-fA-F]{6}$')][string]$AccentColor='#e4cf9b',
- [ValidateRange(30,600)][int]$OrbitSeconds=176,
+
+
  [switch]$Rollback
 )
 $ErrorActionPreference='Stop'
@@ -41,7 +41,7 @@ $createdAsset=$false;$createdConfig=$false
 try{
  Copy-Item -LiteralPath $source -Destination $asset
  $createdAsset=$true
- $cfg=@{worldId=$WorldId;title=$Title;accentColor=$AccentColor;orbitSeconds=$OrbitSeconds}|ConvertTo-Json -Compress
+ $cfg=@{worldId=$WorldId;title=$Title}|ConvertTo-Json -Compress
  [IO.File]::WriteAllText($config,"export const CONFIG=Object.freeze($cfg);",[Text.UTF8Encoding]::new($false))
  $createdConfig=$true
  $patch=[IO.File]::ReadAllText($template)+[Environment]::NewLine+'<!-- Portal Astral (optional, scoped to configured world) -->'+[Environment]::NewLine+'<script type="module" src="scripts/portal-astral-join.mjs"></script>'+[Environment]::NewLine

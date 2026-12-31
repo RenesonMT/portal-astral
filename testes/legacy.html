@@ -1,0 +1,7 @@
+<!doctype html><body><figure id="pause" class="paused"><img src="ui/pause.svg" class="fa-spin"><figcaption>Game Paused</figcaption></figure><script>const hooks={},settings=new Map();window.Hooks={once:(n,f)=>hooks[n]=f,on:(n,f)=>hooks[n]=f};window.game={world:{id:"demo"},settings:{register:(i,k,o)=>settings.set(k,o.default),get:(_i,k)=>settings.get(k)}};window.foundry={utils:{getRoute:p=>p}};</script><script type=module>
+import "../portal-astral/pause.mjs";
+const root=document.querySelector("#pause"),q=s=>root.querySelector(s),assert=(ok,why)=>{if(!ok){document.body.id="TEST-FAIL";document.body.dataset.error=why;throw Error(why)}};
+hooks.init();hooks.ready();assert(settings.get("enabled")===false&&!q(".zenite-galaxia"),"fresh legacy disabled");
+settings.set("enabled",true);hooks.renderGamePause({},root);assert(q(".zenite-galaxia"),"explicit old theme preserved");
+settings.set("pauseTheme",{version:1,enabled:false});hooks.renderGamePause({},root);assert(!q(".zenite-galaxia")&&!root.classList.contains("zenite-pausa-astral")&&q("figcaption").textContent==="Game Paused","native restored from legacy");document.body.id="TEST-PASS";
+</script></body>
