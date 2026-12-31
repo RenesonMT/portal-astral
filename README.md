@@ -5,6 +5,9 @@ Personalização visual do Foundry VTT, com editor de temas para **entrada** e *
 
 ![Preset astral escolhido explicitamente](previews/editor.png)
 
+
+## Manual integrado ao Foundry (v1.1.1)
+Após ativar o módulo, abra **Compêndios → Portal Astral — Manual do Mestre → Portal Astral — Manual do Mestre**. O diário bloqueado contém nove páginas, incluindo instalação, editor, HTML/CSS/JS restrito, segurança, companion, reversão e compatibilidade. As imagens estão incluídas, sem acesso à internet. O compêndio é destinado ao Mestre. O motor visual permanece o da v1.1.0 e nenhum tema é ativado automaticamente. A abertura e a navegação do diário, as imagens e o código foram verificados no Foundry real 14.369 no mundo descartável Portal Astral Validacao.
 ## Instalação do módulo
 Compatibilidade declarada: Foundry VTT geração **14, build 369**. A primeira revisão 1.1.0 foi validada em um mundo descartável real no Foundry 14.369: módulo reconhecido, editor abriu, edição HTML/CSS/JS restrito atualizou a prévia, salvamento funcionou, publicação de login retornou sucesso e pausa customizada apareceu. A revisão R2 foi validada em Electron no mesmo ambiente descartável: a pausa customizada ficou transparente, sem retângulo branco, e Restaurar padrão nativo desabilitou o tema, salvou e devolveu o ícone original do Foundry. O companion pré-login real em servidor continua pendente. Não afirmamos compatibilidade com 14.371 ou outros builds sem teste.
 

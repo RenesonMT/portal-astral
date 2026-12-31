@@ -12,7 +12,7 @@
     "minimum": "14",
     "verified": "14.369"
   },
-  "version": "1.1.0",
+  "version": "1.1.1",
   "id": "portal-astral",
   "esmodules": [
     "pause.mjs",
@@ -22,5 +22,17 @@
   "title": "Portal Astral — Personalização Visual",
   "url": "https://github.com/RenesonMT/portal-astral",
   "manifest": "https://github.com/RenesonMT/portal-astral/releases/latest/download/module.json",
-  "download": "https://github.com/RenesonMT/portal-astral/releases/download/v1.1.0/portal-astral.zip"
+  "download": "https://github.com/RenesonMT/portal-astral/releases/download/v1.1.1/portal-astral.zip",
+  "packs": [
+    {
+      "name": "manual",
+      "label": "Portal Astral — Manual do Mestre",
+      "path": "packs/manual",
+      "type": "JournalEntry",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "NONE"
+      }
+    }
+  ]
 }
